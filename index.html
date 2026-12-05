@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="트리거 시즌8" />
+  <meta name="theme-color" content="#09090b" />
+  <title>트리거 시즌8 맞춤형 운동 트래커</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      overscroll-behavior-y: none;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-40 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80">
+    <div class="max-w-xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-500/20 text-sky-400 font-extrabold text-xs border border-sky-500/30">T8</span>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">트리거 시즌8 트래커</h1>
+          </div>
+          <p id="sync-status" class="text-[11px] text-zinc-400 mt-0.5 flex items-center gap-1.5">
+            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="sync-text">기기 자동 저장 활성화</span>
+          </p>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btn-guide" type="button" class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-800 text-xs font-semibold text-zinc-200 transition flex items-center gap-1">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>원칙</span>
+          </button>
+          <button id="btn-export" type="button" class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-800 text-xs font-semibold text-zinc-200 transition flex items-center gap-1">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Phase 탭 -->
+      <div class="grid grid-cols-2 gap-2 mt-3 p-1 bg-zinc-900 rounded-2xl border border-zinc-800/80">
+        <button id="tab-phase-1" type="button" class="py-2 px-2 rounded-xl text-xs font-bold transition text-center">
+          <div>1. 스트랭스 베이스기</div>
+          <div class="text-[10px] font-medium opacity-75 mt-0.5">1~4주차 (12.07~01.03)</div>
+        </button>
+        <button id="tab-phase-2" type="button" class="py-2 px-2 rounded-xl text-xs font-bold transition text-center">
+          <div>2. 근비대기 1</div>
+          <div class="text-[10px] font-medium opacity-75 mt-0.5">5~8주차 (01.04~01.31)</div>
+        </button>
+      </div>
+
+      <!-- 주차 & 요일 선택 -->
+      <div class="flex items-center justify-between gap-2 mt-2.5">
+        <div id="week-selector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+
+        <div class="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800/80 shrink-0">
+          <button data-day="월요일" class="day-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">월</button>
+          <button data-day="수요일" class="day-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">수</button>
+          <button data-day="금요일" class="day-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">금</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨텐츠 -->
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-4">
+    <!-- 오늘의 세션 요약 카드 -->
+    <section class="grid grid-cols-3 gap-2.5 bg-zinc-900/80 border border-zinc-800 rounded-2xl p-3.5 shadow-lg">
+      <div class="text-center">
+        <div class="text-[11px] font-medium text-zinc-400">완료 세트</div>
+        <div id="stat-sets" class="text-lg font-extrabold text-white mt-0.5">0 / 0</div>
+      </div>
+      <div class="text-center border-x border-zinc-800">
+        <div class="text-[11px] font-medium text-zinc-400">총 볼륨</div>
+        <div id="stat-volume" class="text-lg font-extrabold text-sky-400 mt-0.5">0 <span class="text-xs font-semibold text-zinc-400">kg</span></div>
+      </div>
+      <div class="text-center">
+        <div class="text-[11px] font-medium text-zinc-400">목표 달성</div>
+        <div id="stat-achieved" class="text-lg font-extrabold text-emerald-400 mt-0.5">0 <span class="text-xs font-semibold text-zinc-400">종목</span></div>
+      </div>
+    </section>
+
+    <!-- 운동 카드 리스트 -->
+    <section id="exercise-list" class="space-y-3.5"></section>
+  </main>
+
+  <!-- 하단 고정 EMOM 타이머 바 -->
+  <div id="timer-bar" class="fixed bottom-0 inset-x-0 z-40 bg-zinc-950/95 backdrop-blur-lg border-t border-zinc-800 shadow-2xl">
+    <div class="w-full h-1 bg-zinc-800 overflow-hidden">
+      <div id="timer-progress" class="h-full bg-sky-500 transition-all duration-300" style="width: 100%;"></div>
+    </div>
+    <div class="max-w-xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div id="timer-label" class="text-[11px] font-semibold text-sky-400 truncate">EMOM 타이머 (운동+휴식 통합)</div>
+          <div class="flex items-baseline gap-2 mt-0.5">
+            <span id="timer-display" class="text-3xl font-extrabold tabular-nums tracking-tight text-white">03:00</span>
+            <span id="timer-total" class="text-xs font-medium text-zinc-500">/ 03:00</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="timer-minus" type="button" class="w-10 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-800 text-xs font-bold text-zinc-300 transition">-10s</button>
+          <button id="timer-plus" type="button" class="w-10 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-800 text-xs font-bold text-zinc-300 transition">+10s</button>
+          <button id="timer-reset" type="button" aria-label="초기화" class="w-11 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-800 flex items-center justify-center text-zinc-300 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+          <button id="timer-toggle" type="button" class="px-4 h-11 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-zinc-950 font-extrabold text-sm transition flex items-center gap-1.5 shadow-lg shadow-sky-500/20">
+            <svg id="timer-play-icon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="timer-pause-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            <span id="timer-toggle-text">시작</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 수행 원칙 안내 모달 -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-zinc-900 border border-zinc-800 rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
+        <h2 class="text-base font-extrabold text-white">트리거 시즌8 수행 원칙 & 최신 연구 팁</h2>
+        <button id="btn-close-guide" type="button" class="p-2 rounded-xl bg-zinc-800 text-zinc-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm text-zinc-300 leading-relaxed">
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400">공식 5대 수행 원칙</h3>
+          <ul class="space-y-2 list-disc list-inside text-xs sm:text-sm">
+            <li><strong class="text-white">EMOM 통합 타이머:</strong> 표기된 시간(160~250초)은 순수 휴식이 아닌 <strong class="text-sky-300">운동 시간 + 휴식 시간</strong>의 합계입니다. 본세트 후 남은 시간 동안 휴식합니다.</li>
+            <li><strong class="text-white">초기 중량 설정:</strong> 웜업 후 1세트에서 목표 횟수를 겨우 채울 수 있는 무게로 시작합니다.</li>
+            <li><strong class="text-white">점진적 과부하:</strong> 1세트에서 목표 횟수 이상 성공하면 <strong class="text-emerald-400">다음 주 1세트 시작 무게를 증량</strong>합니다.</li>
+            <li><strong class="text-white">역 피라미드 감량:</strong> 2·3세트는 이전 세트 대비 <strong class="text-amber-300">5~10% 무게를 감량</strong>한 뒤 자세가 무너지지 않는 선에서 최대 횟수(RIR 0~1)를 수행합니다.</li>
+            <li><strong class="text-white">기록 경신:</strong> 매 세션 직전 기록보다 최소 1회 이상 더 수행하는 것을 목표로 합니다.</li>
+          </ul>
+        </div>
+        <div class="space-y-2 pt-3 border-t border-zinc-800">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">2024~2026 최신 근비대 연구 적용 팁</h3>
+          <ul class="space-y-2 list-disc list-inside text-xs sm:text-sm">
+            <li><strong class="text-white">신장 구간 1~2초 정지:</strong> 풀오버, 인클라인 컬, 오버헤드 익스텐션, 플라이, 레그컬/익스텐션은 가장 늘어난 지점에서 1~2초 정지 후 수축합니다.</li>
+            <li><strong class="text-white">실패 후 부분반복:</strong> 머신·케이블 고립 운동의 마지막 세트에서 실패에 도달하면 신장 구간에서만 절반 가동범위로 3~5회 추가합니다.</li>
+            <li><strong class="text-white">반응형 디로드:</strong> 2회 연속 기록 정체나 관절 통증이 누적될 때만 1주간 볼륨을 40~50% 줄입니다.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-xs font-bold text-white shadow-xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <!-- 앱 로직 (localStorage 영구 저장) -->
+  <script>
+    const LOGS_STORAGE_KEY = 'trigger_season8_tracker_logs_v1';
+    const UI_STORAGE_KEY = 'trigger_season8_tracker_ui_v1';
+
+    // ==========================================
+    // 1. 루틴 마스터 데이터 (스트랭스 베이스기 + 근비대기 1)
+    // ==========================================
+    const ROUTINE_DATA = {
+      phase1: {
+        name: "1. 스트랭스 베이스기",
+        weeks: [1, 2, 3, 4],
+        days: {
+          "월요일": [
+            { id: "mon_1", name: "라잉 덤벨 풀오버", timer: 180, target: 12, sets: 2, memo: "권장 20kg (신장 구간 1~2초 정지)" },
+            { id: "mon_2", name: "인클라인 벤치프레스", timer: 200, target: 6, sets: 3, memo: "권장 25~27kg (역피라미드 감량)" },
+            { id: "mon_3", name: "원암 레터럴 로우", timer: 200, target: 6, sets: 3, memo: "권장 25kg (역피라미드 감량)" },
+            { id: "mon_4", name: "스탠딩 레터럴레이즈", timer: 180, target: 12, sets: 2, memo: "권장 15~17.5kg (마지막 세트 실패 후 부분반복)" },
+            { id: "mon_5", name: "케이블 로프 오버헤드 트라이셉 익스텐션", timer: 180, target: 12, sets: 2, memo: "권장 30~35kg (신장 구간 1~2초 정지)" },
+            { id: "mon_6", name: "케이블 크런치", timer: 180, target: 12, sets: 2, memo: "웜업 후 12회 겨우 가능한 중량 설정" }
+          ],
+          "수요일": [
+            { id: "wed_1", name: "리버스 턱걸이", timer: 180, target: 8, sets: 2, memo: "맨몸 최대횟수 (메인운동 전 추가)" },
+            { id: "wed_2", name: "루마니안 데드리프트", timer: 250, target: 6, sets: 2, memo: "웜업 후 6회 겨우 가능한 중량 설정" },
+            { id: "wed_3", name: "인클라인 덤벨 프레스", timer: 200, target: 8, sets: 3, memo: "웜업 후 8회 겨우 가능한 중량 설정" },
+            { id: "wed_4", name: "케이블 크로스오버 로우 플라이", timer: 200, target: 8, sets: 3, memo: "권장 25~27.5kg (신장 구간 정지)" },
+            { id: "wed_5", name: "45도 케이블 로우", timer: 180, target: 12, sets: 2, memo: "웜업 후 12회 겨우 가능한 중량 설정" },
+            { id: "wed_6", name: "인클라인 덤벨 컬", timer: 180, target: 12, sets: 2, memo: "권장 8kg (신장 구간 1~2초 정지)" }
+          ],
+          "금요일": [
+            { id: "fri_1", name: "힙 어덕션 & 힙 어브덕션 (슈퍼세트)", timer: 180, target: 12, sets: 3, memo: "어덕션 45kg + 어브덕션 52.5kg 연속 수행" },
+            { id: "fri_2", name: "브이스쿼트", timer: 250, target: 6, sets: 3, memo: "권장 50kg (역피라미드 감량)" },
+            { id: "fri_3", name: "와이드 랫풀", timer: 200, target: 8, sets: 3, memo: "권장 30~35kg (역피라미드 감량)" },
+            { id: "fri_4", name: "라잉 레그컬", timer: 180, target: 12, sets: 2, memo: "권장 25~30kg (신장 정지 + 부분반복)" },
+            { id: "fri_5", name: "레그 익스텐션", timer: 180, target: 12, sets: 2, memo: "권장 40~45kg (신장 정지 + 부분반복)" },
+            { id: "fri_6", name: "케이블 사이드크런치", timer: 180, target: 12, sets: 2, memo: "웜업 후 12회 겨우 가능한 중량 설정" }
+          ]
+        }
+      },
+      phase2: {
+        name: "2. 근비대기 1",
+        weeks: [5, 6, 7, 8],
+        days: {
+          "월요일": [
+            { id: "mon_1", name: "라잉 덤벨 풀오버", timer: 160, target: 15, sets: 2, memo: "권장 20kg (신장 구간 1~2초 정지)" },
+            { id: "mon_2", name: "인클라인 벤치프레스", timer: 180, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (역피라미드 감량)" },
+            { id: "mon_3", name: "원암 레터럴 로우", timer: 180, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (역피라미드 감량)" },
+            { id: "mon_4", name: "스탠딩 레터럴레이즈", timer: 160, target: 15, sets: 2, memo: "마지막 세트 실패 후 부분반복 추가" },
+            { id: "mon_5", name: "케이블 로프 오버헤드 트라이셉 익스텐션", timer: 160, target: 15, sets: 2, memo: "신장 구간 1~2초 정지" },
+            { id: "mon_6", name: "케이블 크런치", timer: 160, target: 15, sets: 2, memo: "15회 겨우 가능한 중량 설정" }
+          ],
+          "수요일": [
+            { id: "wed_1", name: "리버스 턱걸이", timer: 160, target: 10, sets: 2, memo: "맨몸 최대횟수 (메인운동 전 추가)" },
+            { id: "wed_2", name: "루마니안 데드리프트", timer: 210, target: 8, sets: 2, memo: "스트랭스 베이스기 기록 연계" },
+            { id: "wed_3", name: "인클라인 덤벨 프레스", timer: 180, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (역피라미드)" },
+            { id: "wed_4", name: "케이블 크로스오버 로우 플라이", timer: 180, target: 8, sets: 3, memo: "신장 구간 1~2초 정지" },
+            { id: "wed_5", name: "45도 케이블 로우", timer: 160, target: 15, sets: 2, memo: "15회 겨우 가능한 중량 설정" },
+            { id: "wed_6", name: "인클라인 덤벨 컬", timer: 160, target: 15, sets: 2, memo: "신장 구간 1~2초 정지" }
+          ],
+          "금요일": [
+            { id: "fri_1", name: "힙 어덕션 & 힙 어브덕션 (슈퍼세트)", timer: 160, target: 15, sets: 3, memo: "어덕션 + 어브덕션 연속 수행" },
+            { id: "fri_2", name: "브이스쿼트", timer: 210, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (역피라미드)" },
+            { id: "fri_3", name: "와이드 랫풀", timer: 180, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (역피라미드)" },
+            { id: "fri_4", name: "라잉 레그컬", timer: 160, target: 15, sets: 2, memo: "신장 정지 + 마지막 세트 부분반복" },
+            { id: "fri_5", name: "레그 익스텐션", timer: 160, target: 15, sets: 2, memo: "신장 정지 + 마지막 세트 부분반복" },
+            { id: "fri_6", name: "케이블 사이드크런치", timer: 160, target: 15, sets: 2, memo: "15회 겨우 가능한 중량 설정" }
+          ]
+        }
+      }
+    };
+
+    // ==========================================
+    // 2. 앱 상태 관리 및 로컬 저장소 연동
+    // ==========================================
+    const state = {
+      phase: "phase1",
+      week: 1,
+      day: "월요일",
+      logs: {},
+      timer: {
+        total: 180,
+        remaining: 180,
+        running: false,
+        intervalId: null,
+        label: "EMOM 타이머 (운동+휴식 통합)"
+      }
+    };
+
+    function loadLocalData() {
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      try {
+        const savedLogs = localStorage.getItem(LOGS_STORAGE_KEY);
+        if (savedLogs) {
+          state.logs = JSON.parse(savedLogs);
+        }
+        const savedUI = localStorage.getItem(UI_STORAGE_KEY);
+        if (savedUI) {
+          const ui = JSON.parse(savedUI);
+          if (ui.phase && ROUTINE_DATA[ui.phase]) state.phase = ui.phase;
+          if (ui.week && ROUTINE_DATA[state.phase].weeks.includes(ui.week)) state.week = ui.week;
+          if (ui.day && ROUTINE_DATA[state.phase].days[ui.day]) state.day = ui.day;
+        }
+        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        text.textContent = "기기 자동 저장 활성화";
+      } catch (err) {
+        console.error("Local load error:", err);
+        dot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+        text.textContent = "브라우저 저장소 제한됨";
+      }
+    }
+
+    function saveUIState() {
+      try {
+        localStorage.setItem(UI_STORAGE_KEY, JSON.stringify({
+          phase: state.phase,
+          week: state.week,
+          day: state.day
+        }));
+      } catch (err) {
+        console.error("UI save error:", err);
+      }
+    }
+
+    function saveSessionLog() {
+      try {
+        localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(state.logs));
+        const text = document.getElementById('sync-text');
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        text.textContent = `기기 자동 저장됨 (${hh}:${mm})`;
+      } catch (err) {
+        console.error("Log save error:", err);
+      }
+    }
+
+    // ==========================================
+    // 3. 유틸리티 (토스트, 웹 오디오 비프음, 포맷팅)
+    // ==========================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    let audioCtx = null;
+    function playBeep(freq = 880, duration = 0.15, repeat = 1) {
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        for (let i = 0; i < repeat; i++) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.22);
+          gain.gain.setValueAtTime(0.18, audioCtx.currentTime + i * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.22 + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + i * 0.22);
+          osc.stop(audioCtx.currentTime + i * 0.22 + duration);
+        }
+      } catch (e) {}
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function roundHalf(num) {
+      return Math.round(num * 2) / 2;
+    }
+
+    function getSessionKey(week = state.week, day = state.day) {
+      return `w${week}_${day}`;
+    }
+
+    function ensureExerciseLog(ex) {
+      const key = getSessionKey();
+      if (!state.logs[key]) state.logs[key] = {};
+      if (!state.logs[key][ex.id] || state.logs[key][ex.id].length !== ex.sets) {
+        const existing = state.logs[key][ex.id] || [];
+        state.logs[key][ex.id] = Array.from({ length: ex.sets }, (_, i) => ({
+          weight: existing[i]?.weight ?? "",
+          reps: existing[i]?.reps ?? "",
+          done: existing[i]?.done ?? false
+        }));
+      }
+      return state.logs[key][ex.id];
+    }
+
+    function getPrevWeekLogText(exId) {
+      if (state.week <= 1) return null;
+      const prevKey = getSessionKey(state.week - 1, state.day);
+      const prevSets = state.logs[prevKey]?.[exId];
+      if (!prevSets) return null;
+      const filled = prevSets.filter(s => s.weight !== "" || s.reps !== "");
+      if (filled.length === 0) return null;
+      return filled.map((s, idx) => `${idx + 1}세트 ${s.weight || 0}kg×${s.reps || 0}`).join(" / ");
+    }
+
+    // ==========================================
+    // 4. EMOM 타이머 제어
+    // ==========================================
+    function updateTimerUI() {
+      const { total, remaining, running, label } = state.timer;
+      document.getElementById('timer-label').textContent = label;
+      document.getElementById('timer-display').textContent = formatTime(remaining);
+      document.getElementById('timer-total').textContent = `/ ${formatTime(total)}`;
+
+      const pct = total > 0 ? Math.max(0, Math.min(100, (remaining / total) * 100)) : 0;
+      const bar = document.getElementById('timer-progress');
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full transition-all duration-300 ${remaining <= 10 && remaining > 0 ? 'bg-amber-400' : remaining === 0 ? 'bg-emerald-400' : 'bg-sky-500'}`;
+
+      const playIcon = document.getElementById('timer-play-icon');
+      const pauseIcon = document.getElementById('timer-pause-icon');
+      const toggleText = document.getElementById('timer-toggle-text');
+      const toggleBtn = document.getElementById('timer-toggle');
+
+      if (running) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+        toggleText.textContent = '일시정지';
+        toggleBtn.classList.replace('bg-sky-500', 'bg-amber-400');
+        toggleBtn.classList.replace('hover:bg-sky-400', 'hover:bg-amber-300');
+      } else {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        toggleText.textContent = remaining === 0 ? '재시작' : '시작';
+        toggleBtn.classList.replace('bg-amber-400', 'bg-sky-500');
+        toggleBtn.classList.replace('hover:bg-amber-300', 'hover:bg-sky-400');
+      }
+    }
+
+    function startTimer(seconds = null, label = null) {
+      if (seconds !== null) {
+        state.timer.total = seconds;
+        state.timer.remaining = seconds;
+      }
+      if (label !== null) {
+        state.timer.label = label;
+      }
+      if (state.timer.remaining <= 0) {
+        state.timer.remaining = state.timer.total;
+      }
+
+      if (state.timer.intervalId) clearInterval(state.timer.intervalId);
+      state.timer.running = true;
+      updateTimerUI();
+
+      state.timer.intervalId = setInterval(() => {
+        state.timer.remaining -= 1;
+        if (state.timer.remaining > 0 && state.timer.remaining <= 3) {
+          playBeep(660, 0.08, 1);
+        }
+        if (state.timer.remaining <= 0) {
+          state.timer.remaining = 0;
+          clearInterval(state.timer.intervalId);
+          state.timer.running = false;
+          playBeep(1046, 0.16, 3);
+          showToast("타이머 종료! 다음 세트를 시작하세요.");
+        }
+        updateTimerUI();
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (state.timer.intervalId) clearInterval(state.timer.intervalId);
+      state.timer.running = false;
+      updateTimerUI();
+    }
+
+    // ==========================================
+    // 5. UI 렌더링
+    // ==========================================
+    function renderNavigation() {
+      const p1Btn = document.getElementById('tab-phase-1');
+      const p2Btn = document.getElementById('tab-phase-2');
+
+      if (state.phase === 'phase1') {
+        p1Btn.className = "py-2 px-2 rounded-xl text-xs font-bold transition text-center bg-sky-500 text-zinc-950 shadow";
+        p2Btn.className = "py-2 px-2 rounded-xl text-xs font-bold transition text-center text-zinc-400 hover:text-zinc-200";
+      } else {
+        p2Btn.className = "py-2 px-2 rounded-xl text-xs font-bold transition text-center bg-sky-500 text-zinc-950 shadow";
+        p1Btn.className = "py-2 px-2 rounded-xl text-xs font-bold transition text-center text-zinc-400 hover:text-zinc-200";
+      }
+
+      const weekContainer = document.getElementById('week-selector');
+      weekContainer.innerHTML = "";
+      ROUTINE_DATA[state.phase].weeks.forEach(w => {
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.textContent = `${w}주차`;
+        const active = state.week === w;
+        btn.className = active
+          ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-100 text-zinc-950 shrink-0 transition"
+          : "px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200 shrink-0 transition";
+        btn.addEventListener('click', () => {
+          state.week = w;
+          saveUIState();
+          renderAll();
+        });
+        weekContainer.appendChild(btn);
+      });
+
+      document.querySelectorAll('.day-btn').forEach(btn => {
+        const active = btn.dataset.day === state.day;
+        btn.className = active
+          ? "day-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-sky-500/20 text-sky-400 border border-sky-500/40 transition"
+          : "day-btn px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-zinc-200 transition";
+      });
+    }
+
+    function updateSummary() {
+      const exercises = ROUTINE_DATA[state.phase].days[state.day];
+      let totalSets = 0;
+      let doneSets = 0;
+      let totalVolume = 0;
+      let achievedCount = 0;
+
+      exercises.forEach(ex => {
+        totalSets += ex.sets;
+        const setsLog = ensureExerciseLog(ex);
+        setsLog.forEach(s => {
+          if (s.done) {
+            doneSets += 1;
+            const w = parseFloat(s.weight) || 0;
+            const r = parseInt(s.reps, 10) || 0;
+            totalVolume += w * r;
+          }
+        });
+        const firstReps = parseInt(setsLog[0]?.reps, 10) || 0;
+        if (firstReps >= ex.target) achievedCount += 1;
+      });
+
+      document.getElementById('stat-sets').textContent = `${doneSets} / ${totalSets}`;
+      document.getElementById('stat-volume').innerHTML = `${Math.round(totalVolume).toLocaleString()} <span class="text-xs font-semibold text-zinc-400">kg</span>`;
+      document.getElementById('stat-achieved').innerHTML = `${achievedCount} <span class="text-xs font-semibold text-zinc-400">종목</span>`;
+    }
+
+    function renderExercises() {
+      const container = document.getElementById('exercise-list');
+      const exercises = ROUTINE_DATA[state.phase].days[state.day];
+      container.innerHTML = "";
+
+      exercises.forEach((ex, exIndex) => {
+        const setsLog = ensureExerciseLog(ex);
+        const firstReps = parseInt(setsLog[0]?.reps, 10) || 0;
+        const isTargetAchieved = firstReps >= ex.target;
+        const prevLogText = getPrevWeekLogText(ex.id);
+        const set1Weight = parseFloat(setsLog[0]?.weight);
+        const showPyramidBtn = ex.sets > 1 && !isNaN(set1Weight) && set1Weight > 0;
+
+        const card = document.createElement('article');
+        card.className = `rounded-2xl bg-zinc-900/90 border ${isTargetAchieved ? 'border-emerald-500/40' : 'border-zinc-800'} p-4 shadow-md transition`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-extrabold text-zinc-500">${exIndex + 1}</span>
+                <h3 class="text-base font-extrabold text-white leading-snug">${ex.name}</h3>
+              </div>
+              <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 text-[11px] font-bold">목표 ${ex.target}회 × ${ex.sets}세트</span>
+                ${isTargetAchieved ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold">✓ 목표 달성! 다음 주 증량</span>` : ''}
+              </div>
+            </div>
+            <button type="button" class="start-timer-btn shrink-0 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 border border-sky-500/30 text-sky-400 text-xs font-extrabold transition flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>${ex.timer}초</span>
+            </button>
+          </div>
+
+          <div class="mt-2.5 space-y-1.5">
+            <div class="text-xs text-zinc-400 bg-zinc-950/60 border border-zinc-800/80 rounded-xl px-3 py-2 flex items-start gap-2">
+              <span class="text-sky-400 shrink-0">💡</span>
+              <span>${ex.memo}</span>
+            </div>
+            ${prevLogText ? `
+              <div class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-1.5">
+                <strong class="font-bold">전주(${state.week - 1}주차):</strong> ${prevLogText}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="mt-3 flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-zinc-500">세트별 기록 (무게 kg / 횟수)</span>
+            ${showPyramidBtn ? `
+              <button type="button" class="pyramid-btn text-[11px] font-bold text-sky-400 hover:text-sky-300 bg-sky-500/10 px-2.5 py-1 rounded-lg border border-sky-500/20 active:scale-95 transition">
+                역피라미드 자동입력 (-7%)
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="sets-container mt-2 space-y-2"></div>
+        `;
+
+        card.querySelector('.start-timer-btn').addEventListener('click', () => {
+          startTimer(ex.timer, `${ex.name} (${ex.timer}초)`);
+          showToast(`${ex.name} ${ex.timer}초 타이머 시작`);
+        });
+
+        const pyramidBtn = card.querySelector('.pyramid-btn');
+        if (pyramidBtn) {
+          pyramidBtn.addEventListener('click', () => {
+            const base = parseFloat(setsLog[0].weight);
+            if (isNaN(base) || base <= 0) return;
+            if (ex.sets >= 2) setsLog[1].weight = String(roundHalf(base * 0.93));
+            if (ex.sets >= 3) setsLog[2].weight = String(roundHalf(base * 0.86));
+            saveSessionLog();
+            renderExercises();
+            updateSummary();
+            showToast("역피라미드 감량 중량이 자동 입력되었습니다.");
+          });
+        }
+
+        const setsContainer = card.querySelector('.sets-container');
+        setsLog.forEach((setObj, sIdx) => {
+          const row = document.createElement('div');
+          row.className = `grid grid-cols-12 items-center gap-2 p-2 rounded-xl border transition ${setObj.done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-zinc-950/70 border-zinc-800/80'}`;
+
+          row.innerHTML = `
+            <div class="col-span-2 text-center">
+              <span class="text-xs font-extrabold ${setObj.done ? 'text-emerald-400' : 'text-zinc-400'}">${sIdx + 1}세트</span>
+            </div>
+            <div class="col-span-4 relative">
+              <input type="number" step="0.5" inputmode="decimal" placeholder="무게" value="${setObj.weight}"
+                class="weight-input w-full h-11 pl-3 pr-7 rounded-xl bg-zinc-900 border border-zinc-700/80 focus:border-sky-500 focus:outline-none text-sm font-bold text-white text-right" />
+              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-zinc-500 pointer-events-none">kg</span>
+            </div>
+            <div class="col-span-4 relative">
+              <input type="number" inputmode="numeric" placeholder="횟수" value="${setObj.reps}"
+                class="reps-input w-full h-11 pl-3 pr-7 rounded-xl bg-zinc-900 border border-zinc-700/80 focus:border-sky-500 focus:outline-none text-sm font-bold text-white text-right" />
+              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-zinc-500 pointer-events-none">회</span>
+            </div>
+            <div class="col-span-2 flex justify-center">
+              <button type="button" aria-label="세트 완료"
+                class="done-btn w-11 h-11 rounded-xl flex items-center justify-center border transition active:scale-90 ${setObj.done ? 'bg-emerald-500 border-emerald-400 text-zinc-950' : 'bg-zinc-900 border-zinc-700 text-zinc-500 hover:border-zinc-500'}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </button>
+            </div>
+          `;
+
+          const weightInput = row.querySelector('.weight-input');
+          const repsInput = row.querySelector('.reps-input');
+          const doneBtn = row.querySelector('.done-btn');
+
+          weightInput.addEventListener('input', (e) => {
+            setsLog[sIdx].weight = e.target.value;
+            saveSessionLog();
+            updateSummary();
+          });
+          weightInput.addEventListener('blur', () => {
+            if (sIdx === 0) renderExercises();
+          });
+
+          repsInput.addEventListener('input', (e) => {
+            setsLog[sIdx].reps = e.target.value;
+            saveSessionLog();
+            updateSummary();
+          });
+          repsInput.addEventListener('blur', () => {
+            if (sIdx === 0) renderExercises();
+          });
+
+          doneBtn.addEventListener('click', () => {
+            setsLog[sIdx].done = !setsLog[sIdx].done;
+            saveSessionLog();
+            renderExercises();
+            updateSummary();
+          });
+
+          setsContainer.appendChild(row);
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderNavigation();
+      renderExercises();
+      updateSummary();
+    }
+
+    // ==========================================
+    // 6. CSV 내보내기 기능
+    // ==========================================
+    function exportToCSV() {
+      const rows = [["주차", "요일", "운동종목", "세트", "무게(kg)", "횟수", "완료여부"]];
+      ["phase1", "phase2"].forEach(pKey => {
+        const phase = ROUTINE_DATA[pKey];
+        phase.weeks.forEach(w => {
+          Object.keys(phase.days).forEach(day => {
+            const key = getSessionKey(w, day);
+            const session = state.logs[key];
+            if (!session) return;
+            phase.days[day].forEach(ex => {
+              const exLogs = session[ex.id];
+              if (!exLogs) return;
+              exLogs.forEach((s, idx) => {
+                if (s.weight !== "" || s.reps !== "" || s.done) {
+                  rows.push([`${w}주차`, day, `"${ex.name}"`, `${idx + 1}세트`, s.weight || "0", s.reps || "0", s.done ? "완료" : "미완료"]);
+                }
+              });
+            });
+          });
+        });
+      });
+
+      if (rows.length === 1) {
+        showToast("내보낼 운동 기록이 아직 없습니다.");
+        return;
+      }
+
+      const csvContent = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `트리거_시즌8_운동기록_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("CSV 파일이 다운로드되었습니다.");
+    }
+
+    // ==========================================
+    // 7. 이벤트 리스너 바인딩 & 초기 실행
+    // ==========================================
+    document.getElementById('tab-phase-1').addEventListener('click', () => {
+      state.phase = 'phase1';
+      state.week = 1;
+      saveUIState();
+      renderAll();
+    });
+    document.getElementById('tab-phase-2').addEventListener('click', () => {
+      state.phase = 'phase2';
+      state.week = 5;
+      saveUIState();
+      renderAll();
+    });
+    document.querySelectorAll('.day-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.day = btn.dataset.day;
+        saveUIState();
+        renderAll();
+      });
+    });
+
+    document.getElementById('timer-toggle').addEventListener('click', () => {
+      if (state.timer.running) pauseTimer();
+      else startTimer();
+    });
+    document.getElementById('timer-reset').addEventListener('click', () => {
+      pauseTimer();
+      state.timer.remaining = state.timer.total;
+      updateTimerUI();
+    });
+    document.getElementById('timer-plus').addEventListener('click', () => {
+      state.timer.remaining += 10;
+      if (state.timer.remaining > state.timer.total) state.timer.total = state.timer.remaining;
+      updateTimerUI();
+    });
+    document.getElementById('timer-minus').addEventListener('click', () => {
+      state.timer.remaining = Math.max(0, state.timer.remaining - 10);
+      updateTimerUI();
+    });
+
+    const modal = document.getElementById('guide-modal');
+    document.getElementById('btn-guide').addEventListener('click', () => {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+    document.getElementById('btn-close-guide').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    });
+    document.getElementById('btn-export').addEventListener('click', exportToCSV);
+
+    loadLocalData();
+    renderAll();
+    updateTimerUI();
+  </script>
+</body>
+</html>
