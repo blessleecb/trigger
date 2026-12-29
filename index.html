@@ -61,26 +61,31 @@
   <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80">
     <div class="max-w-xl mx-auto px-4 py-3">
       <div class="flex items-center justify-between gap-2">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-500/20 text-sky-400 font-extrabold text-xs border border-sky-500/30">T8</span>
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">트리거 시즌8 트래커</h1>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="inline-flex items-center justify-center w-6 h-6 shrink-0 rounded-lg bg-sky-500/20 text-sky-400 font-extrabold text-xs border border-sky-500/30">T8</span>
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white whitespace-nowrap">트리거 시즌8<span class="hidden sm:inline"> 트래커</span></h1>
           </div>
-          <p id="sync-status" class="text-[11px] text-zinc-400 mt-0.5 flex items-center gap-1.5">
-            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <span id="sync-text">기기 자동 저장 활성화</span>
+          <p id="sync-status" class="text-[10px] sm:text-[11px] text-zinc-400 mt-0.5 flex items-center gap-1.5 truncate">
+            <span id="sync-dot" class="w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-400"></span>
+            <span id="sync-text" class="truncate">기기 자동 저장 활성화</span>
           </p>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <button id="btn-guide" type="button" class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-800 text-xs font-semibold text-zinc-200 transition flex items-center gap-1">
-            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-guide" type="button" aria-label="수행 원칙 보기" title="수행 원칙" class="px-2 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-800 text-[11px] sm:text-xs font-semibold text-zinc-200 transition flex items-center gap-1 whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <span>원칙</span>
           </button>
-          <button id="btn-export" type="button" class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-800 text-xs font-semibold text-zinc-200 transition flex items-center gap-1">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <button id="btn-import" type="button" aria-label="CSV 기록 불러오기" title="CSV 기록 불러오기" class="px-2 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-800 text-[11px] sm:text-xs font-semibold text-zinc-200 transition flex items-center gap-1 whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span>불러오기</span>
+          </button>
+          <button id="btn-export" type="button" aria-label="CSV 기록 내보내기" title="CSV 기록 내보내기" class="px-2 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-800 text-[11px] sm:text-xs font-semibold text-zinc-200 transition flex items-center gap-1 whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             <span>CSV</span>
           </button>
+          <input id="csv-file-input" type="file" accept=".csv,text/csv,text/plain" class="hidden" />
         </div>
       </div>
 
@@ -185,10 +190,67 @@
         <div class="space-y-2 pt-3 border-t border-zinc-800">
           <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">2024~2026 최신 근비대 연구 적용 팁</h3>
           <ul class="space-y-2 list-disc list-inside text-xs sm:text-sm">
-            <li><strong class="text-white">신장 구간 1~2초 정지:</strong> 풀오버, 인클라인 컬, 오버헤드 익스텐션, 플라이, 레그컬/익스텐션은 가장 늘어난 지점에서 1~2초 정지 후 수축합니다.</li>
+            <li><strong class="text-white">신장 구간 1~2초 정지:</strong> 풀오버, 인클라인 컬, 트라이셉 익스텐션, 플라이, 레그컬/익스텐션은 가장 늘어난 지점에서 1~2초 정지 후 수축합니다.</li>
             <li><strong class="text-white">실패 후 부분반복:</strong> 머신·케이블 고립 운동의 마지막 세트에서 실패에 도달하면 신장 구간에서만 절반 가동범위로 3~5회 추가합니다.</li>
             <li><strong class="text-white">반응형 디로드:</strong> 2회 연속 기록 정체나 관절 통증이 누적될 때만 1주간 볼륨을 40~50% 줄입니다.</li>
           </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSV 불러오기 미리보기 및 확인 모달 -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-zinc-900 border border-zinc-800 rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
+        <h2 class="text-base font-extrabold text-white">CSV 운동 기록 불러오기</h2>
+        <button id="btn-close-import" type="button" class="p-2 rounded-xl bg-zinc-800 text-zinc-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm text-zinc-300">
+        <div class="bg-zinc-950/70 border border-zinc-800 rounded-2xl p-3.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-zinc-400 shrink-0">파일명</span>
+            <span id="import-filename" class="font-bold text-white truncate"></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-zinc-400 shrink-0">파일 형식</span>
+            <span id="import-format" class="font-semibold text-sky-400"></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-zinc-400 shrink-0">포함 주차/요일</span>
+            <span id="import-sessions" class="font-semibold text-zinc-200 text-right"></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5">
+            <div class="text-[10px] text-emerald-300 font-semibold">현재 루틴 반영</div>
+            <div id="import-matched" class="text-lg font-extrabold text-emerald-400 mt-0.5">0</div>
+          </div>
+          <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5">
+            <div class="text-[10px] text-amber-300 font-semibold">이전 종목 보존</div>
+            <div id="import-legacy" class="text-lg font-extrabold text-amber-400 mt-0.5">0</div>
+          </div>
+          <div class="bg-zinc-800/80 border border-zinc-700/80 rounded-xl p-2.5">
+            <div class="text-[10px] text-zinc-400 font-semibold">건너뜀</div>
+            <div id="import-skipped" class="text-lg font-extrabold text-zinc-300 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <div id="import-notes" class="hidden text-xs bg-zinc-950/60 border border-zinc-800 rounded-xl p-3 text-zinc-400 leading-relaxed space-y-1"></div>
+
+        <div class="space-y-2 pt-1">
+          <button id="btn-import-merge" type="button" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.99] text-zinc-950 font-extrabold text-sm transition">
+            기존 기록에 병합 불러오기 (추천)
+          </button>
+          <button id="btn-import-replace" type="button" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-500/40 border border-zinc-700 text-zinc-200 font-bold text-xs transition">
+            기존 기록 모두 지우고 전체 교체
+          </button>
+          <button id="btn-import-cancel" type="button" class="w-full py-2 rounded-xl text-zinc-400 hover:text-zinc-200 font-semibold text-xs transition">
+            취소
+          </button>
         </div>
       </div>
     </div>
@@ -215,7 +277,7 @@
             { id: "mon_2", name: "인클라인 벤치프레스", timer: 200, target: 6, sets: 3, memo: "권장 25~27kg (역피라미드 감량)" },
             { id: "mon_3", name: "원암 레터럴 로우", timer: 200, target: 6, sets: 3, memo: "권장 25kg (역피라미드 감량)" },
             { id: "mon_4", name: "스탠딩 레터럴레이즈", timer: 180, target: 12, sets: 2, memo: "권장 15~17.5kg (마지막 세트 실패 후 부분반복)" },
-            { id: "mon_5", name: "케이블 로프 오버헤드 트라이셉 익스텐션", timer: 180, target: 12, sets: 2, memo: "권장 30~35kg (신장 구간 1~2초 정지)" },
+            { id: "mon_5_v2", name: "원 암 케이블 트라이셉 익스텐션", timer: 180, target: 12, sets: 2, memo: "웜업 후 12회 겨우 가능한 중량 설정 (편측 좌·우 수행, 신장 구간 정지)" },
             { id: "mon_6", name: "케이블 크런치", timer: 180, target: 12, sets: 2, memo: "웜업 후 12회 겨우 가능한 중량 설정" }
           ],
           "수요일": [
@@ -245,7 +307,7 @@
             { id: "mon_2", name: "인클라인 벤치프레스", timer: 180, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (역피라미드 감량)" },
             { id: "mon_3", name: "원암 레터럴 로우", timer: 180, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (역피라미드 감량)" },
             { id: "mon_4", name: "스탠딩 레터럴레이즈", timer: 160, target: 15, sets: 2, memo: "마지막 세트 실패 후 부분반복 추가" },
-            { id: "mon_5", name: "케이블 로프 오버헤드 트라이셉 익스텐션", timer: 160, target: 15, sets: 2, memo: "신장 구간 1~2초 정지" },
+            { id: "mon_5_v2", name: "원 암 케이블 트라이셉 익스텐션", timer: 160, target: 15, sets: 2, memo: "스트랭스 베이스기 기록 연계 (편측 좌·우 수행, 신장 구간 정지)" },
             { id: "mon_6", name: "케이블 크런치", timer: 160, target: 15, sets: 2, memo: "15회 겨우 가능한 중량 설정" }
           ],
           "수요일": [
@@ -273,6 +335,7 @@
     // ==========================================
     // 변경 전 종목의 기존 localStorage 기록 보존용 매핑 (CSV 내보내기 시 원래 이름으로 출력)
     const LEGACY_EXERCISES = {
+      "mon_5_v2": { oldId: "mon_5", name: "케이블 로프 오버헤드 트라이셉 익스텐션" },
       "wed_4_v2": { oldId: "wed_4", name: "케이블 크로스오버 로우 플라이" },
       "wed_5_v2": { oldId: "wed_5", name: "45도 케이블 로우" },
       "fri_2_v2": { oldId: "fri_2", name: "브이스쿼트" }
@@ -336,8 +399,10 @@
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
         text.textContent = `기기 자동 저장됨 (${hh}:${mm})`;
+        return true;
       } catch (err) {
         console.error("Log save error:", err);
+        return false;
       }
     }
 
@@ -758,6 +823,476 @@
     }
 
     // ==========================================
+    // 6-2. CSV 불러오기 기능 (앱 내보내기 형식 + 구글 시트 형식 자동 인식)
+    // ==========================================
+    let pendingImport = null;
+
+    function normalizeExerciseName(name) {
+      return String(name || "")
+        .replace(/\uFEFF/g, "")
+        .replace(/\([^)]*\)/g, "")
+        .replace(/[\s·&,_\-]/g, "")
+        .toLowerCase();
+    }
+
+    function normalizeExerciseNameKeepParens(name) {
+      return String(name || "")
+        .replace(/\uFEFF/g, "")
+        .replace(/[\s()·&,_\-]/g, "")
+        .toLowerCase();
+    }
+
+    function buildExerciseLookup() {
+      const currentMap = {}; // norm -> { id, sets, day, name }
+      const legacyMap = {};  // norm -> { oldId, name, day }
+
+      // 현재 루틴 종목 등록 (phase1/phase2 ID 동일)
+      const p1Days = ROUTINE_DATA.phase1.days;
+      Object.keys(p1Days).forEach(day => {
+        p1Days[day].forEach(ex => {
+          const info = { id: ex.id, sets: ex.sets, day, name: ex.name };
+          currentMap[normalizeExerciseNameKeepParens(ex.name)] = info;
+          currentMap[normalizeExerciseName(ex.name)] = info;
+        });
+      });
+
+      // 이전(교체 전) 종목 등록
+      Object.keys(LEGACY_EXERCISES).forEach(newId => {
+        const leg = LEGACY_EXERCISES[newId];
+        const info = { oldId: leg.oldId, name: leg.name, day: newId.startsWith("mon_") ? "월요일" : newId.startsWith("wed_") ? "수요일" : "금요일" };
+        legacyMap[normalizeExerciseNameKeepParens(leg.name)] = info;
+        legacyMap[normalizeExerciseName(leg.name)] = info;
+      });
+
+      // 표기 변형 별칭 (기존 기록 보존과 오매칭 방지)
+      if (legacyMap[normalizeExerciseName("케이블 크로스오버 로우 플라이")]) {
+        legacyMap[normalizeExerciseName("케이블 로우 크로스오버 플라이")] = legacyMap[normalizeExerciseName("케이블 크로스오버 로우 플라이")];
+      }
+
+      return { currentMap, legacyMap };
+    }
+
+    function parseCSVText(rawText) {
+      const text = rawText.replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i += 1;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field.trim());
+            field = "";
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = "";
+            i += 1;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+      return rows.filter(r => r.some(cell => cell !== ""));
+    }
+
+    function normalizeDayName(raw) {
+      const s = String(raw || "").trim();
+      if (s.includes("월")) return "월요일";
+      if (s.includes("수")) return "수요일";
+      if (s.includes("금")) return "금요일";
+      return null;
+    }
+
+    function parseDoneValue(raw, weight, reps) {
+      if (raw === undefined || raw === null || String(raw).trim() === "") {
+        return weight !== "" || reps !== "";
+      }
+      const v = String(raw).trim().toLowerCase();
+      if (v === "미완료" || v === "false" || v === "n" || v === "no" || v === "0" || v === "x") return false;
+      if (v === "완료" || v === "true" || v === "y" || v === "yes" || v === "1" || v === "o") return true;
+      return weight !== "" || reps !== "";
+    }
+
+    function cleanNumberString(raw, isInt = false) {
+      const cleaned = String(raw || "")
+        .replace(/kg|회|맨몸/gi, "")
+        .replace(/,/g, "")
+        .trim();
+      if (cleaned === "") return "";
+      const num = Number(cleaned);
+      if (!Number.isFinite(num) || num < 0) return "";
+      return isInt ? String(Math.round(num)) : String(num);
+    }
+
+    function parseImportCSV(rawText) {
+      const rows = parseCSVText(rawText);
+      if (rows.length < 2) {
+        return { error: "데이터 행이 없는 빈 CSV 파일입니다." };
+      }
+
+      const { currentMap, legacyMap } = buildExerciseLookup();
+      const resultLogs = {};
+      let matchedCount = 0;
+      let legacyCount = 0;
+      let skippedCount = 0;
+      const legacyNamesSet = new Set();
+      const skippedSamples = [];
+      const sessionsSet = new Set();
+
+      const recordEntry = (week, day, exName, setNum, weightRaw, repsRaw, doneRaw) => {
+        if (!week || week < 1 || week > 8) {
+          skippedCount += 1;
+          return;
+        }
+        const setIdx = setNum - 1;
+        if (isNaN(setIdx) || setIdx < 0) {
+          skippedCount += 1;
+          return;
+        }
+        const weight = cleanNumberString(weightRaw, false);
+        const reps = cleanNumberString(repsRaw, true);
+        if (weight === "" && reps === "") {
+          return; // 빈 행은 조용히 무시
+        }
+        const done = parseDoneValue(doneRaw, weight, reps);
+
+        const kFull = normalizeExerciseNameKeepParens(exName);
+        const kStripped = normalizeExerciseName(exName);
+        const cur = currentMap[kFull] || currentMap[kStripped];
+        const leg = !cur ? (legacyMap[kFull] || legacyMap[kStripped]) : null;
+
+        if (cur) {
+          const targetDay = day || cur.day;
+          if (!targetDay || setIdx >= cur.sets) {
+            skippedCount += 1;
+            if (skippedSamples.length < 4) skippedSamples.push(`${week}주차 ${exName} ${setNum}세트`);
+            return;
+          }
+          const sKey = getSessionKey(week, targetDay);
+          if (!resultLogs[sKey]) resultLogs[sKey] = {};
+          if (!resultLogs[sKey][cur.id]) {
+            resultLogs[sKey][cur.id] = Array.from({ length: cur.sets }, () => ({ weight: "", reps: "", done: false }));
+          }
+          resultLogs[sKey][cur.id][setIdx] = { weight, reps, done };
+          matchedCount += 1;
+          sessionsSet.add(`${week}주차 ${targetDay}`);
+        } else if (leg) {
+          const targetDay = day || leg.day;
+          const sKey = getSessionKey(week, targetDay);
+          if (!resultLogs[sKey]) resultLogs[sKey] = {};
+          if (!resultLogs[sKey][leg.oldId]) resultLogs[sKey][leg.oldId] = [];
+          while (resultLogs[sKey][leg.oldId].length <= setIdx) {
+            resultLogs[sKey][leg.oldId].push({ weight: "", reps: "", done: false });
+          }
+          resultLogs[sKey][leg.oldId][setIdx] = { weight, reps, done };
+          legacyCount += 1;
+          legacyNamesSet.add(leg.name);
+          sessionsSet.add(`${week}주차 ${targetDay}`);
+        } else {
+          skippedCount += 1;
+          if (skippedSamples.length < 4) skippedSamples.push(`${exName}`);
+        }
+      };
+
+      // 형식 2(우선 판별): 구글 시트 와이드 형식 (운동 종목, 세트, ..., 1주차 .../무게(kg), 1주차 .../횟수)
+      const wideHeaderIdx = rows.findIndex(r =>
+        r.some(c => c.replace(/\s/g, "").includes("운동종목")) &&
+        r.some(c => /\d+\s*주차/.test(c) && c.includes("무게"))
+      );
+
+      // 형식 1: 앱 내보내기 표준 형식 (주차, 요일, 운동종목, 세트, 무게(kg), 횟수, 완료여부)
+      const standardHeaderIdx = wideHeaderIdx === -1 ? rows.findIndex(r =>
+        r.some(c => {
+          const t = c.replace(/\s/g, "");
+          return t === "주차" || (t.includes("주차") && !t.includes("무게") && !t.includes("횟수"));
+        }) &&
+        r.some(c => c.replace(/\s/g, "").includes("종목"))
+      ) : -1;
+
+      if (standardHeaderIdx !== -1) {
+        const header = rows[standardHeaderIdx].map(h => h.replace(/\s/g, "").toLowerCase());
+        const weekIdx = header.findIndex(h => h.includes("주차"));
+        const dayIdx = header.findIndex(h => h.includes("요일"));
+        const nameIdx = header.findIndex(h => h.includes("운동종목") || h.includes("종목"));
+        const setIdxCol = header.findIndex(h => h.includes("세트"));
+        const weightIdx = header.findIndex(h => h.includes("무게"));
+        const repsIdx = header.findIndex(h => h.includes("횟수"));
+        const doneIdx = header.findIndex(h => h.includes("완료"));
+
+        if (nameIdx === -1 || setIdxCol === -1 || weightIdx === -1 || repsIdx === -1) {
+          return { error: "필수 열(주차, 요일, 운동종목, 세트, 무게, 횟수)을 찾을 수 없습니다." };
+        }
+
+        for (let i = standardHeaderIdx + 1; i < rows.length; i++) {
+          const r = rows[i];
+          const wMatch = String(r[weekIdx] || "").match(/(\d+)/);
+          const sMatch = String(r[setIdxCol] || "").match(/(\d+)/);
+          const exName = String(r[nameIdx] || "").trim();
+          if (!wMatch || !sMatch || !exName) {
+            skippedCount += 1;
+            continue;
+          }
+          const week = parseInt(wMatch[1], 10);
+          const day = dayIdx !== -1 ? normalizeDayName(r[dayIdx]) : null;
+          const setNum = parseInt(sMatch[1], 10);
+          const doneRaw = doneIdx !== -1 ? r[doneIdx] : undefined;
+          recordEntry(week, day, exName, setNum, r[weightIdx], r[repsIdx], doneRaw);
+        }
+
+        return {
+          formatLabel: "트래커 표준 CSV",
+          logs: resultLogs,
+          matchedCount,
+          legacyCount,
+          skippedCount,
+          legacyNames: Array.from(legacyNamesSet),
+          skippedSamples,
+          sessions: Array.from(sessionsSet)
+        };
+      }
+
+      if (wideHeaderIdx !== -1) {
+        const header = rows[wideHeaderIdx];
+        const nameIdx = header.findIndex(c => c.replace(/\s/g, "").includes("운동종목"));
+        const setIdxCol = header.findIndex(c => c.replace(/\s/g, "").includes("세트"));
+        const weekCols = {}; // weekNum -> { weightIdx, repsIdx }
+
+        header.forEach((cell, idx) => {
+          const m = String(cell || "").match(/(\d+)\s*주차/);
+          if (!m) return;
+          const w = parseInt(m[1], 10);
+          if (!weekCols[w]) weekCols[w] = {};
+          if (cell.includes("무게")) weekCols[w].weightIdx = idx;
+          if (cell.includes("횟수")) weekCols[w].repsIdx = idx;
+        });
+
+        let currentDay = null;
+        let currentExName = "";
+        for (let i = wideHeaderIdx + 1; i < rows.length; i++) {
+          const r = rows[i];
+          const firstCell = String(r[nameIdx] || "").trim();
+          if (/월요일|수요일|금요일/.test(firstCell) && !/\d+\s*set|\d+\s*세트/i.test(String(r[setIdxCol] || ""))) {
+            currentDay = normalizeDayName(firstCell);
+            currentExName = "";
+            continue;
+          }
+          if (firstCell !== "") currentExName = firstCell;
+          const sMatch = String(r[setIdxCol] || "").match(/(\d+)/);
+          if (!currentExName || !sMatch) continue;
+          const setNum = parseInt(sMatch[1], 10);
+
+          Object.keys(weekCols).forEach(wKey => {
+            const wNum = parseInt(wKey, 10);
+            const cols = weekCols[wKey];
+            const wVal = cols.weightIdx !== undefined ? (r[cols.weightIdx] ?? "") : "";
+            const rVal = cols.repsIdx !== undefined ? (r[cols.repsIdx] ?? "") : "";
+            if (String(wVal).trim() !== "" || String(rVal).trim() !== "") {
+              recordEntry(wNum, currentDay, currentExName, setNum, wVal, rVal, undefined);
+            }
+          });
+        }
+
+        return {
+          formatLabel: "구글 시트 내보내기 CSV",
+          logs: resultLogs,
+          matchedCount,
+          legacyCount,
+          skippedCount,
+          legacyNames: Array.from(legacyNamesSet),
+          skippedSamples,
+          sessions: Array.from(sessionsSet)
+        };
+      }
+
+      return { error: "지원하지 않는 CSV 형식입니다. 앱에서 내보낸 CSV 또는 구글 시트 CSV 파일을 선택해 주세요." };
+    }
+
+    function openImportModal(fileName, parsed) {
+      pendingImport = parsed;
+      document.getElementById('import-filename').textContent = fileName;
+      document.getElementById('import-format').textContent = parsed.formatLabel;
+
+      const sortedSessions = parsed.sessions.sort((a, b) => {
+        const wa = parseInt(a, 10), wb = parseInt(b, 10);
+        if (wa !== wb) return wa - wb;
+        const order = { "월요일": 1, "수요일": 2, "금요일": 3 };
+        const da = a.split(" ")[1], db = b.split(" ")[1];
+        return (order[da] || 9) - (order[db] || 9);
+      });
+      document.getElementById('import-sessions').textContent = sortedSessions.length > 0
+        ? (sortedSessions.length <= 4 ? sortedSessions.join(", ") : `${sortedSessions[0]} ~ ${sortedSessions[sortedSessions.length - 1]} (총 ${sortedSessions.length}세션)`)
+        : "감지된 세션 없음";
+
+      document.getElementById('import-matched').textContent = `${parsed.matchedCount}`;
+      document.getElementById('import-legacy').textContent = `${parsed.legacyCount}`;
+      document.getElementById('import-skipped').textContent = `${parsed.skippedCount}`;
+
+      const notesEl = document.getElementById('import-notes');
+      const noteLines = [];
+      if (parsed.legacyCount > 0) {
+        noteLines.push(`• <strong class="text-amber-300">이전 종목 기록 보존:</strong> ${parsed.legacyNames.join(", ")} 기록은 교체된 새 종목에 섞이지 않도록 분리 저장되며, 나중에 CSV로 다시 내보낼 때 원래 이름으로 함께 출력됩니다.`);
+      }
+      if (parsed.skippedSamples.length > 0) {
+        noteLines.push(`• <strong class="text-zinc-300">건너뛴 항목 예시:</strong> ${parsed.skippedSamples.join(", ")}`);
+      }
+      if (noteLines.length > 0) {
+        notesEl.innerHTML = noteLines.join("<br/>");
+        notesEl.classList.remove('hidden');
+      } else {
+        notesEl.innerHTML = "";
+        notesEl.classList.add('hidden');
+      }
+
+      const mergeBtn = document.getElementById('btn-import-merge');
+      const replaceBtn = document.getElementById('btn-import-replace');
+      const hasData = parsed.matchedCount + parsed.legacyCount > 0;
+      mergeBtn.disabled = !hasData;
+      replaceBtn.disabled = !hasData;
+      mergeBtn.classList.toggle('opacity-50', !hasData);
+      replaceBtn.classList.toggle('opacity-50', !hasData);
+
+      const modal = document.getElementById('import-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeImportModal() {
+      pendingImport = null;
+      const modal = document.getElementById('import-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyImportedLogs(mode) {
+      if (!pendingImport) return;
+      const incoming = pendingImport.logs;
+      const { matchedCount, legacyCount, sessions } = pendingImport;
+
+      if (mode === 'replace') {
+        state.logs = JSON.parse(JSON.stringify(incoming));
+      } else {
+        // 병합: CSV에 포함된 (주차·요일·종목·세트)만 갱신, 나머지는 유지
+        Object.keys(incoming).forEach(sKey => {
+          if (!state.logs[sKey]) state.logs[sKey] = {};
+          Object.keys(incoming[sKey]).forEach(exId => {
+            const arr = incoming[sKey][exId];
+            if (!state.logs[sKey][exId]) {
+              state.logs[sKey][exId] = arr.map(item => ({ ...item }));
+            } else {
+              while (state.logs[sKey][exId].length < arr.length) {
+                state.logs[sKey][exId].push({ weight: "", reps: "", done: false });
+              }
+              arr.forEach((item, idx) => {
+                if (item.weight !== "" || item.reps !== "" || item.done) {
+                  state.logs[sKey][exId][idx] = { ...item };
+                }
+              });
+            }
+          });
+        });
+      }
+
+      // 현재 보고 있는 세션이 CSV에 없으면 가장 최근 불러온 세션으로 이동
+      const currentKey = getSessionKey();
+      if (!incoming[currentKey] && sessions.length > 0) {
+        const order = { "월요일": 1, "수요일": 2, "금요일": 3 };
+        const sorted = [...sessions].sort((a, b) => {
+          const wa = parseInt(a, 10), wb = parseInt(b, 10);
+          if (wa !== wb) return wa - wb;
+          return (order[a.split(" ")[1]] || 0) - (order[b.split(" ")[1]] || 0);
+        });
+        const latest = sorted[sorted.length - 1];
+        const wNum = parseInt(latest, 10);
+        const dName = latest.split(" ")[1];
+        if (wNum >= 1 && wNum <= 4) state.phase = 'phase1';
+        else if (wNum >= 5 && wNum <= 8) state.phase = 'phase2';
+        state.week = wNum;
+        if (dName) state.day = dName;
+        saveUIState();
+      }
+
+      const saved = saveSessionLog();
+      closeImportModal();
+      renderAll();
+      if (!saved) {
+        showToast("브라우저 저장 공간에 저장하지 못했습니다.");
+      } else if (legacyCount > 0) {
+        showToast(`${mode === 'replace' ? '교체' : '병합'} 완료: 현재 ${matchedCount}세트 / 이전 종목 ${legacyCount}세트 보존`);
+      } else {
+        showToast(`${mode === 'replace' ? '교체' : '병합'} 완료: ${matchedCount}세트를 불러왔습니다.`);
+      }
+    }
+
+    function decodeCSVBuffer(arrayBuffer) {
+      const utf8Text = new TextDecoder('utf-8').decode(arrayBuffer);
+      const utf8Bad = (utf8Text.match(/\uFFFD/g) || []).length;
+      if (utf8Bad === 0) return utf8Text;
+      try {
+        const euckrText = new TextDecoder('euc-kr').decode(arrayBuffer);
+        const euckrBad = (euckrText.match(/\uFFFD/g) || []).length;
+        return euckrBad < utf8Bad ? euckrText : utf8Text;
+      } catch (e) {
+        return utf8Text;
+      }
+    }
+
+    function handleCSVFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = ""; // 동일 파일 재선택 허용
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = decodeCSVBuffer(e.target.result);
+          const parsed = parseImportCSV(text);
+          if (parsed.error) {
+            showToast(parsed.error);
+            return;
+          }
+          if (parsed.matchedCount === 0 && parsed.legacyCount === 0) {
+            showToast("불러올 수 있는 유효한 운동 기록이 없습니다.");
+            return;
+          }
+          openImportModal(file.name, parsed);
+        } catch (err) {
+          console.error("CSV import error:", err);
+          showToast("CSV 파일을 읽는 중 오류가 발생했습니다.");
+        }
+      };
+      reader.onerror = () => {
+        showToast("파일을 열 수 없습니다.");
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // ==========================================
     // 7. 이벤트 리스너 바인딩 & 초기 실행
     // ==========================================
     document.getElementById('tab-phase-1').addEventListener('click', () => {
@@ -815,6 +1350,19 @@
       }
     });
     document.getElementById('btn-export').addEventListener('click', exportToCSV);
+    document.getElementById('btn-import').addEventListener('click', () => {
+      document.getElementById('csv-file-input').click();
+    });
+    document.getElementById('csv-file-input').addEventListener('change', handleCSVFileSelected);
+
+    const importModal = document.getElementById('import-modal');
+    document.getElementById('btn-close-import').addEventListener('click', closeImportModal);
+    document.getElementById('btn-import-cancel').addEventListener('click', closeImportModal);
+    document.getElementById('btn-import-merge').addEventListener('click', () => applyImportedLogs('merge'));
+    document.getElementById('btn-import-replace').addEventListener('click', () => applyImportedLogs('replace'));
+    importModal.addEventListener('click', (e) => {
+      if (e.target === importModal) closeImportModal();
+    });
 
     loadLocalData();
     renderAll();
