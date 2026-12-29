@@ -222,13 +222,13 @@
             { id: "wed_1", name: "리버스 턱걸이", timer: 180, target: 8, sets: 2, memo: "맨몸 최대횟수 (메인운동 전 추가)" },
             { id: "wed_2", name: "루마니안 데드리프트", timer: 250, target: 6, sets: 2, memo: "웜업 후 6회 겨우 가능한 중량 설정" },
             { id: "wed_3", name: "인클라인 덤벨 프레스", timer: 200, target: 8, sets: 3, memo: "웜업 후 8회 겨우 가능한 중량 설정" },
-            { id: "wed_4", name: "케이블 크로스오버 로우 플라이", timer: 200, target: 8, sets: 3, memo: "권장 25~27.5kg (신장 구간 정지)" },
-            { id: "wed_5", name: "45도 케이블 로우", timer: 180, target: 12, sets: 2, memo: "웜업 후 12회 겨우 가능한 중량 설정" },
+            { id: "wed_4_v2", name: "인클라인 덤벨 플라이", timer: 200, target: 8, sets: 3, memo: "웜업 후 8회 겨우 가능한 중량 설정 (신장 구간 1~2초 정지)" },
+            { id: "wed_5_v2", name: "체스트 서포티드 덤벨 로우", timer: 180, target: 12, sets: 2, memo: "웜업 후 12회 겨우 가능한 중량 설정 (가슴 고정, 신장 구간 제어)" },
             { id: "wed_6", name: "인클라인 덤벨 컬", timer: 180, target: 12, sets: 2, memo: "권장 8kg (신장 구간 1~2초 정지)" }
           ],
           "금요일": [
             { id: "fri_1", name: "힙 어덕션 & 힙 어브덕션 (슈퍼세트)", timer: 180, target: 12, sets: 3, memo: "어덕션 45kg + 어브덕션 52.5kg 연속 수행" },
-            { id: "fri_2", name: "브이스쿼트", timer: 250, target: 6, sets: 3, memo: "권장 50kg (역피라미드 감량)" },
+            { id: "fri_2_v2", name: "스미스 머신 스쿼트", timer: 250, target: 6, sets: 3, memo: "웜업 후 6회 겨우 가능한 중량 설정 (역피라미드 감량)" },
             { id: "fri_3", name: "와이드 랫풀", timer: 200, target: 8, sets: 3, memo: "권장 30~35kg (역피라미드 감량)" },
             { id: "fri_4", name: "라잉 레그컬", timer: 180, target: 12, sets: 2, memo: "권장 25~30kg (신장 정지 + 부분반복)" },
             { id: "fri_5", name: "레그 익스텐션", timer: 180, target: 12, sets: 2, memo: "권장 40~45kg (신장 정지 + 부분반복)" },
@@ -252,13 +252,13 @@
             { id: "wed_1", name: "리버스 턱걸이", timer: 160, target: 10, sets: 2, memo: "맨몸 최대횟수 (메인운동 전 추가)" },
             { id: "wed_2", name: "루마니안 데드리프트", timer: 210, target: 8, sets: 2, memo: "스트랭스 베이스기 기록 연계" },
             { id: "wed_3", name: "인클라인 덤벨 프레스", timer: 180, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (역피라미드)" },
-            { id: "wed_4", name: "케이블 크로스오버 로우 플라이", timer: 180, target: 8, sets: 3, memo: "신장 구간 1~2초 정지" },
-            { id: "wed_5", name: "45도 케이블 로우", timer: 160, target: 15, sets: 2, memo: "15회 겨우 가능한 중량 설정" },
+            { id: "wed_4_v2", name: "인클라인 덤벨 플라이", timer: 180, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (신장 구간 1~2초 정지)" },
+            { id: "wed_5_v2", name: "체스트 서포티드 덤벨 로우", timer: 160, target: 15, sets: 2, memo: "15회 겨우 가능한 중량 설정 (가슴 고정, 신장 구간 제어)" },
             { id: "wed_6", name: "인클라인 덤벨 컬", timer: 160, target: 15, sets: 2, memo: "신장 구간 1~2초 정지" }
           ],
           "금요일": [
             { id: "fri_1", name: "힙 어덕션 & 힙 어브덕션 (슈퍼세트)", timer: 160, target: 15, sets: 3, memo: "어덕션 + 어브덕션 연속 수행" },
-            { id: "fri_2", name: "브이스쿼트", timer: 210, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (역피라미드)" },
+            { id: "fri_2_v2", name: "스미스 머신 스쿼트", timer: 210, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (역피라미드 감량)" },
             { id: "fri_3", name: "와이드 랫풀", timer: 180, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (역피라미드)" },
             { id: "fri_4", name: "라잉 레그컬", timer: 160, target: 15, sets: 2, memo: "신장 정지 + 마지막 세트 부분반복" },
             { id: "fri_5", name: "레그 익스텐션", timer: 160, target: 15, sets: 2, memo: "신장 정지 + 마지막 세트 부분반복" },
@@ -271,6 +271,13 @@
     // ==========================================
     // 2. 앱 상태 관리 및 로컬 저장소 연동
     // ==========================================
+    // 변경 전 종목의 기존 localStorage 기록 보존용 매핑 (CSV 내보내기 시 원래 이름으로 출력)
+    const LEGACY_EXERCISES = {
+      "wed_4_v2": { oldId: "wed_4", name: "케이블 크로스오버 로우 플라이" },
+      "wed_5_v2": { oldId: "wed_5", name: "45도 케이블 로우" },
+      "fri_2_v2": { oldId: "fri_2", name: "브이스쿼트" }
+    };
+
     const state = {
       phase: "phase1",
       week: 1,
@@ -712,12 +719,21 @@
             if (!session) return;
             phase.days[day].forEach(ex => {
               const exLogs = session[ex.id];
-              if (!exLogs) return;
-              exLogs.forEach((s, idx) => {
-                if (s.weight !== "" || s.reps !== "" || s.done) {
-                  rows.push([`${w}주차`, day, `"${ex.name}"`, `${idx + 1}세트`, s.weight || "0", s.reps || "0", s.done ? "완료" : "미완료"]);
-                }
-              });
+              if (exLogs) {
+                exLogs.forEach((s, idx) => {
+                  if (s.weight !== "" || s.reps !== "" || s.done) {
+                    rows.push([`${w}주차`, day, `"${ex.name}"`, `${idx + 1}세트`, s.weight || "0", s.reps || "0", s.done ? "완료" : "미완료"]);
+                  }
+                });
+              }
+              const legacyMap = LEGACY_EXERCISES[ex.id];
+              if (legacyMap && session[legacyMap.oldId]) {
+                session[legacyMap.oldId].forEach((s, idx) => {
+                  if (s.weight !== "" || s.reps !== "" || s.done) {
+                    rows.push([`${w}주차`, day, `"${legacyMap.name}"`, `${idx + 1}세트`, s.weight || "0", s.reps || "0", s.done ? "완료" : "미완료"]);
+                  }
+                });
+              }
             });
           });
         });
