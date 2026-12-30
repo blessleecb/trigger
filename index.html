@@ -289,7 +289,19 @@
             { id: "wed_6", name: "인클라인 덤벨 컬", timer: 180, target: 12, sets: 2, memo: "권장 8kg (신장 구간 1~2초 정지)" }
           ],
           "금요일": [
-            { id: "fri_1", name: "힙 어덕션 & 힙 어브덕션 (슈퍼세트)", timer: 180, target: 12, sets: 3, memo: "어덕션 45kg + 어브덕션 52.5kg 연속 수행" },
+            {
+              id: "fri_1_v2",
+              name: "힙 어브덕션 & 힙 어덕션",
+              isSuperset: true,
+              timer: 180,
+              target: 12,
+              sets: 3,
+              memo: "어브덕션 → 어덕션 휴식 없이 연속 수행 후 타이머 휴식",
+              subExercises: [
+                { id: "fri_1_abd", name: "힙 어브덕션", shortName: "어브덕션", code: "A", tone: "sky", hint: "외전", target: 12, sets: 3, memo: "권장 52.5kg (외전·벌리기)" },
+                { id: "fri_1_add", name: "힙 어덕션", shortName: "어덕션", code: "B", tone: "violet", hint: "내전", target: 12, sets: 3, memo: "권장 45kg (내전·모으기)" }
+              ]
+            },
             { id: "fri_2_v2", name: "스미스 머신 스쿼트", timer: 250, target: 6, sets: 3, memo: "웜업 후 6회 겨우 가능한 중량 설정 (역피라미드 감량)" },
             { id: "fri_3", name: "와이드 랫풀", timer: 200, target: 8, sets: 3, memo: "권장 30~35kg (역피라미드 감량)" },
             { id: "fri_4", name: "라잉 레그컬", timer: 180, target: 12, sets: 2, memo: "권장 25~30kg (신장 정지 + 부분반복)" },
@@ -319,7 +331,19 @@
             { id: "wed_6", name: "인클라인 덤벨 컬", timer: 160, target: 15, sets: 2, memo: "신장 구간 1~2초 정지" }
           ],
           "금요일": [
-            { id: "fri_1", name: "힙 어덕션 & 힙 어브덕션 (슈퍼세트)", timer: 160, target: 15, sets: 3, memo: "어덕션 + 어브덕션 연속 수행" },
+            {
+              id: "fri_1_v2",
+              name: "힙 어브덕션 & 힙 어덕션",
+              isSuperset: true,
+              timer: 160,
+              target: 15,
+              sets: 3,
+              memo: "어브덕션 → 어덕션 휴식 없이 연속 수행 후 타이머 휴식",
+              subExercises: [
+                { id: "fri_1_abd", name: "힙 어브덕션", shortName: "어브덕션", code: "A", tone: "sky", hint: "외전", target: 15, sets: 3, memo: "스트랭스 베이스기 기록 연계 (외전·벌리기)" },
+                { id: "fri_1_add", name: "힙 어덕션", shortName: "어덕션", code: "B", tone: "violet", hint: "내전", target: 15, sets: 3, memo: "스트랭스 베이스기 기록 연계 (내전·모으기)" }
+              ]
+            },
             { id: "fri_2_v2", name: "스미스 머신 스쿼트", timer: 210, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (역피라미드 감량)" },
             { id: "fri_3", name: "와이드 랫풀", timer: 180, target: 8, sets: 3, memo: "스트랭스 베이스기 기록 연계 (역피라미드)" },
             { id: "fri_4", name: "라잉 레그컬", timer: 160, target: 15, sets: 2, memo: "신장 정지 + 마지막 세트 부분반복" },
@@ -338,6 +362,7 @@
       "mon_5_v2": { oldId: "mon_5", name: "케이블 로프 오버헤드 트라이셉 익스텐션" },
       "wed_4_v2": { oldId: "wed_4", name: "케이블 크로스오버 로우 플라이" },
       "wed_5_v2": { oldId: "wed_5", name: "45도 케이블 로우" },
+      "fri_1_v2": { oldId: "fri_1", name: "힙 어덕션 & 힙 어브덕션 (슈퍼세트)" },
       "fri_2_v2": { oldId: "fri_2", name: "브이스쿼트" }
     };
 
@@ -458,6 +483,10 @@
 
     function getSessionKey(week = state.week, day = state.day) {
       return `w${week}_${day}`;
+    }
+
+    function getLeafExercises(ex) {
+      return ex.isSuperset && Array.isArray(ex.subExercises) ? ex.subExercises : [ex];
     }
 
     function ensureExerciseLog(ex) {
@@ -605,18 +634,20 @@
       let achievedCount = 0;
 
       exercises.forEach(ex => {
-        totalSets += ex.sets;
-        const setsLog = ensureExerciseLog(ex);
-        setsLog.forEach(s => {
-          if (s.done) {
-            doneSets += 1;
-            const w = parseFloat(s.weight) || 0;
-            const r = parseInt(s.reps, 10) || 0;
-            totalVolume += w * r;
-          }
+        getLeafExercises(ex).forEach(leaf => {
+          totalSets += leaf.sets;
+          const setsLog = ensureExerciseLog(leaf);
+          setsLog.forEach(s => {
+            if (s.done) {
+              doneSets += 1;
+              const w = parseFloat(s.weight) || 0;
+              const r = parseInt(s.reps, 10) || 0;
+              totalVolume += w * r;
+            }
+          });
+          const firstReps = parseInt(setsLog[0]?.reps, 10) || 0;
+          if (firstReps >= leaf.target) achievedCount += 1;
         });
-        const firstReps = parseInt(setsLog[0]?.reps, 10) || 0;
-        if (firstReps >= ex.target) achievedCount += 1;
       });
 
       document.getElementById('stat-sets').textContent = `${doneSets} / ${totalSets}`;
@@ -630,6 +661,256 @@
       container.innerHTML = "";
 
       exercises.forEach((ex, exIndex) => {
+        if (ex.isSuperset && Array.isArray(ex.subExercises)) {
+          const subLogs = ex.subExercises.map(sub => ensureExerciseLog(sub));
+          const achievedFlags = ex.subExercises.map((sub, i) => (parseInt(subLogs[i][0]?.reps, 10) || 0) >= sub.target);
+          const allAchieved = achievedFlags.every(Boolean);
+          const someAchieved = achievedFlags.some(Boolean);
+          const prevTexts = ex.subExercises.map(sub => getPrevWeekLogText(sub.id));
+          const hasAnySubPrev = prevTexts.some(Boolean);
+          const legacyPrev = !hasAnySubPrev && LEGACY_EXERCISES[ex.id]
+            ? getPrevWeekLogText(LEGACY_EXERCISES[ex.id].oldId)
+            : null;
+
+          const card = document.createElement('article');
+          card.className = `rounded-2xl bg-zinc-900/90 border ${allAchieved ? 'border-emerald-500/40' : someAchieved ? 'border-sky-500/35' : 'border-zinc-800'} p-4 shadow-md transition`;
+
+          const achievedBadges = ex.subExercises.map((sub, i) => achievedFlags[i]
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold">✓ ${sub.shortName} 달성! 증량</span>`
+            : ''
+          ).join('');
+
+          const subMemoChips = ex.subExercises.map(sub => {
+            const isSky = sub.tone === 'sky';
+            const badgeCls = isSky
+              ? 'bg-sky-500/20 text-sky-300 border-sky-500/30'
+              : 'bg-violet-500/20 text-violet-300 border-violet-500/30';
+            const nameCls = isSky ? 'text-sky-300' : 'text-violet-300';
+            return `
+              <div class="rounded-xl bg-zinc-950/60 border border-zinc-800/80 px-2.5 py-2 flex items-start gap-1.5 min-w-0">
+                <span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-extrabold border shrink-0 mt-0.5 ${badgeCls}">${sub.code}</span>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-bold ${nameCls} truncate">${sub.name}</div>
+                  <div class="text-[10px] text-zinc-400 leading-snug">${sub.memo}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          const prevWeekHtml = ex.subExercises.map((sub, i) => {
+            if (!prevTexts[i]) return '';
+            const colorCls = sub.tone === 'sky' ? 'text-sky-300' : 'text-violet-300';
+            return `
+              <div class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-1.5">
+                <strong class="font-bold">전주(${state.week - 1}주차) <span class="${colorCls}">${sub.shortName}</span>:</strong> ${prevTexts[i]}
+              </div>
+            `;
+          }).join('') + (legacyPrev ? `
+              <div class="text-[11px] text-amber-300/85 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-1.5">
+                <strong class="font-bold">전주(${state.week - 1}주차) 통합 기록:</strong> ${legacyPrev}
+              </div>
+          ` : '');
+
+          const pyramidBtnsHtml = ex.subExercises.map((sub, i) => {
+            const baseW = parseFloat(subLogs[i][0]?.weight);
+            const enabled = !isNaN(baseW) && baseW > 0;
+            const toneCls = sub.tone === 'sky'
+              ? 'text-sky-400 hover:text-sky-300 bg-sky-500/10 border-sky-500/25'
+              : 'text-violet-300 hover:text-violet-200 bg-violet-500/10 border-violet-500/25';
+            return `
+              <button type="button" data-sub-idx="${i}" ${enabled ? '' : 'disabled'}
+                class="ss-pyramid-btn text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded-lg border active:scale-95 transition whitespace-nowrap ${toneCls} ${enabled ? '' : 'opacity-35 pointer-events-none'}">
+                ${sub.shortName} -7%
+              </button>
+            `;
+          }).join('');
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-extrabold text-zinc-500">${exIndex + 1}</span>
+                  <h3 class="text-base font-extrabold text-white leading-snug">${ex.name}</h3>
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/35 text-[10px] font-extrabold">슈퍼세트</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 text-[11px] font-bold">목표 ${ex.target}회 × ${ex.sets}세트 (각각 기록)</span>
+                  ${achievedBadges}
+                </div>
+              </div>
+              <button type="button" class="start-timer-btn shrink-0 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 border border-sky-500/30 text-sky-400 text-xs font-extrabold transition flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>${ex.timer}초</span>
+              </button>
+            </div>
+
+            <div class="mt-2.5 space-y-1.5">
+              <div class="text-xs text-zinc-400 bg-zinc-950/60 border border-zinc-800/80 rounded-xl px-3 py-2 flex items-start gap-2">
+                <span class="text-sky-400 shrink-0">💡</span>
+                <span>${ex.memo}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">${subMemoChips}</div>
+              ${prevWeekHtml}
+            </div>
+
+            <div class="mt-3 flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] font-semibold text-zinc-500">라운드별 기록 (kg / 회)</span>
+              <div class="flex items-center gap-1.5">${pyramidBtnsHtml}</div>
+            </div>
+
+            <div class="ss-rounds-container mt-2 space-y-2.5"></div>
+          `;
+
+          card.querySelector('.start-timer-btn').addEventListener('click', () => {
+            startTimer(ex.timer, `${ex.name} 슈퍼세트 (${ex.timer}초)`);
+            showToast(`${ex.name} 슈퍼세트 ${ex.timer}초 타이머 시작`);
+          });
+
+          card.querySelectorAll('.ss-pyramid-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const subIdx = parseInt(btn.dataset.subIdx, 10);
+              const sub = ex.subExercises[subIdx];
+              const sLog = subLogs[subIdx];
+              const base = parseFloat(sLog[0]?.weight);
+              if (isNaN(base) || base <= 0) return;
+              if (sub.sets >= 2) sLog[1].weight = String(roundHalf(base * 0.93));
+              if (sub.sets >= 3) sLog[2].weight = String(roundHalf(base * 0.86));
+              saveSessionLog();
+              renderExercises();
+              updateSummary();
+              showToast(`${sub.name} 역피라미드 감량 중량이 자동 입력되었습니다.`);
+            });
+          });
+
+          const roundsContainer = card.querySelector('.ss-rounds-container');
+          for (let sIdx = 0; sIdx < ex.sets; sIdx++) {
+            const doneInRound = ex.subExercises.filter((_, subIdx) => subLogs[subIdx][sIdx].done).length;
+            const roundAllDone = doneInRound === ex.subExercises.length;
+            const roundAnyDone = doneInRound > 0;
+
+            const roundBox = document.createElement('div');
+            roundBox.className = `rounded-xl border p-2.5 transition ${roundAllDone ? 'bg-emerald-500/10 border-emerald-500/35' : roundAnyDone ? 'bg-zinc-950/80 border-sky-500/30' : 'bg-zinc-950/70 border-zinc-800/80'}`;
+
+            const statusCls = roundAllDone
+              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+              : roundAnyDone
+                ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                : 'bg-zinc-900 text-zinc-500 border-zinc-800';
+            const statusText = roundAllDone ? '완료 2/2' : `${doneInRound}/${ex.subExercises.length}`;
+
+            roundBox.innerHTML = `
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-extrabold ${roundAllDone ? 'text-emerald-400' : 'text-zinc-200'}">${sIdx + 1}세트</span>
+                  <span class="text-[10px] font-medium text-zinc-500">연속 수행</span>
+                </div>
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${statusCls}">${statusText}</span>
+              </div>
+              <div class="ss-subrows space-y-2"></div>
+            `;
+
+            const subrowsEl = roundBox.querySelector('.ss-subrows');
+            ex.subExercises.forEach((sub, subIdx) => {
+              const setObj = subLogs[subIdx][sIdx];
+              const isSky = sub.tone === 'sky';
+              const codeCls = setObj.done
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35'
+                : isSky
+                  ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                  : 'bg-violet-500/15 text-violet-300 border-violet-500/30';
+              const labelCls = setObj.done
+                ? 'text-emerald-400'
+                : isSky ? 'text-sky-300' : 'text-violet-300';
+
+              const subRow = document.createElement('div');
+              subRow.className = `grid grid-cols-[62px_1fr_1fr_42px] items-center gap-1.5 ${subIdx > 0 ? 'pt-2 border-t border-zinc-800/70' : ''}`;
+              subRow.innerHTML = `
+                <div class="min-w-0 leading-tight">
+                  <div class="flex items-center gap-1">
+                    <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded text-[9px] font-extrabold border shrink-0 ${codeCls}">${sub.code}</span>
+                    <span class="text-[9px] font-medium text-zinc-500 truncate">${sub.hint}</span>
+                  </div>
+                  <div class="text-[11px] font-extrabold mt-0.5 truncate ${labelCls}">${sub.shortName}</div>
+                </div>
+                <div class="relative min-w-0">
+                  <input type="number" step="0.5" inputmode="decimal" placeholder="무게" aria-label="${sIdx + 1}세트 ${sub.name} 무게" value="${setObj.weight}"
+                    class="weight-input w-full h-11 pl-2.5 pr-6 rounded-xl bg-zinc-900 border border-zinc-700/80 focus:border-sky-500 focus:outline-none text-sm font-bold text-white text-right" />
+                  <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-zinc-500 pointer-events-none">kg</span>
+                </div>
+                <div class="relative min-w-0">
+                  <input type="number" inputmode="numeric" placeholder="횟수" aria-label="${sIdx + 1}세트 ${sub.name} 횟수" value="${setObj.reps}"
+                    class="reps-input w-full h-11 pl-2.5 pr-6 rounded-xl bg-zinc-900 border border-zinc-700/80 focus:border-sky-500 focus:outline-none text-sm font-bold text-white text-right" />
+                  <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-zinc-500 pointer-events-none">회</span>
+                </div>
+                <button type="button" aria-label="${sIdx + 1}세트 ${sub.name} 완료"
+                  class="done-btn w-[42px] h-11 rounded-xl flex items-center justify-center border transition active:scale-90 ${setObj.done ? 'bg-emerald-500 border-emerald-400 text-zinc-950' : 'bg-zinc-900 border-zinc-700 text-zinc-500 hover:border-zinc-500'}">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </button>
+              `;
+
+              const weightInput = subRow.querySelector('.weight-input');
+              const repsInput = subRow.querySelector('.reps-input');
+              const doneBtn = subRow.querySelector('.done-btn');
+
+              weightInput.addEventListener('input', (e) => {
+                setObj.weight = e.target.value;
+                saveSessionLog();
+                updateSummary();
+                if (sIdx === 0) {
+                  const pBtn = card.querySelector(`.ss-pyramid-btn[data-sub-idx="${subIdx}"]`);
+                  if (pBtn) {
+                    const val = parseFloat(e.target.value);
+                    const ok = !isNaN(val) && val > 0;
+                    pBtn.disabled = !ok;
+                    pBtn.classList.toggle('opacity-35', !ok);
+                    pBtn.classList.toggle('pointer-events-none', !ok);
+                  }
+                }
+              });
+              weightInput.addEventListener('blur', () => {
+                if (sIdx === 0) {
+                  setTimeout(() => {
+                    const active = document.activeElement;
+                    if (!active || (!active.classList.contains('weight-input') && !active.classList.contains('reps-input'))) {
+                      renderExercises();
+                    }
+                  }, 10);
+                }
+              });
+
+              repsInput.addEventListener('input', (e) => {
+                setObj.reps = e.target.value;
+                saveSessionLog();
+                updateSummary();
+              });
+              repsInput.addEventListener('blur', () => {
+                if (sIdx === 0) {
+                  setTimeout(() => {
+                    const active = document.activeElement;
+                    if (!active || (!active.classList.contains('weight-input') && !active.classList.contains('reps-input'))) {
+                      renderExercises();
+                    }
+                  }, 10);
+                }
+              });
+
+              doneBtn.addEventListener('click', () => {
+                setObj.done = !setObj.done;
+                saveSessionLog();
+                renderExercises();
+                updateSummary();
+              });
+
+              subrowsEl.appendChild(subRow);
+            });
+
+            roundsContainer.appendChild(roundBox);
+          }
+
+          container.appendChild(card);
+          return;
+        }
+
         const setsLog = ensureExerciseLog(ex);
         const firstReps = parseInt(setsLog[0]?.reps, 10) || 0;
         const isTargetAchieved = firstReps >= ex.target;
@@ -783,14 +1064,16 @@
             const session = state.logs[key];
             if (!session) return;
             phase.days[day].forEach(ex => {
-              const exLogs = session[ex.id];
-              if (exLogs) {
-                exLogs.forEach((s, idx) => {
-                  if (s.weight !== "" || s.reps !== "" || s.done) {
-                    rows.push([`${w}주차`, day, `"${ex.name}"`, `${idx + 1}세트`, s.weight || "0", s.reps || "0", s.done ? "완료" : "미완료"]);
-                  }
-                });
-              }
+              getLeafExercises(ex).forEach(leaf => {
+                const exLogs = session[leaf.id];
+                if (exLogs) {
+                  exLogs.forEach((s, idx) => {
+                    if (s.weight !== "" || s.reps !== "" || s.done) {
+                      rows.push([`${w}주차`, day, `"${leaf.name}"`, `${idx + 1}세트`, s.weight || "0", s.reps || "0", s.done ? "완료" : "미완료"]);
+                    }
+                  });
+                }
+              });
               const legacyMap = LEGACY_EXERCISES[ex.id];
               if (legacyMap && session[legacyMap.oldId]) {
                 session[legacyMap.oldId].forEach((s, idx) => {
@@ -846,13 +1129,15 @@
       const currentMap = {}; // norm -> { id, sets, day, name }
       const legacyMap = {};  // norm -> { oldId, name, day }
 
-      // 현재 루틴 종목 등록 (phase1/phase2 ID 동일)
+      // 현재 루틴 종목 등록 (phase1/phase2 ID 동일, 슈퍼세트는 하위 종목 개별 등록)
       const p1Days = ROUTINE_DATA.phase1.days;
       Object.keys(p1Days).forEach(day => {
         p1Days[day].forEach(ex => {
-          const info = { id: ex.id, sets: ex.sets, day, name: ex.name };
-          currentMap[normalizeExerciseNameKeepParens(ex.name)] = info;
-          currentMap[normalizeExerciseName(ex.name)] = info;
+          getLeafExercises(ex).forEach(leaf => {
+            const info = { id: leaf.id, sets: leaf.sets, day, name: leaf.name };
+            currentMap[normalizeExerciseNameKeepParens(leaf.name)] = info;
+            currentMap[normalizeExerciseName(leaf.name)] = info;
+          });
         });
       });
 
@@ -867,6 +1152,12 @@
       // 표기 변형 별칭 (기존 기록 보존과 오매칭 방지)
       if (legacyMap[normalizeExerciseName("케이블 크로스오버 로우 플라이")]) {
         legacyMap[normalizeExerciseName("케이블 로우 크로스오버 플라이")] = legacyMap[normalizeExerciseName("케이블 크로스오버 로우 플라이")];
+      }
+      const legHip = legacyMap[normalizeExerciseName("힙 어덕션 & 힙 어브덕션 (슈퍼세트)")];
+      if (legHip) {
+        legacyMap[normalizeExerciseName("힙 어덕션 & 힙 어브덕션 슈퍼세트")] = legHip;
+        legacyMap[normalizeExerciseName("힙 어브덕션 & 힙 어덕션 (슈퍼세트)")] = legHip;
+        legacyMap[normalizeExerciseName("힙 어브덕션 & 힙 어덕션 슈퍼세트")] = legHip;
       }
 
       return { currentMap, legacyMap };
